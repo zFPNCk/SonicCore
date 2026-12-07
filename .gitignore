@@ -1,0 +1,58 @@
+
+# ==============================
+# SONICCORE - Git Ignore
+# ==============================
+
+# Build e compilacao
+build/
+out/
+Debug/
+Release/
+x64/
+x86/
+cmake-build-*/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.VC.opendb
+
+# VS Code - configuracoes locais
+.vscode/
+
+# Dependencias externas
+external/JUCE/
+
+# Arquivos temporarios
+*.tmp
+*.temp
+*.log
+*.bak
+*.old
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Variaveis e credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Gravacoes e arquivos pessoais
+recordings/
+private/
+personal/
+
+# Dumps e arquivos de depuracao
+*.dmp
+*.stackdump
