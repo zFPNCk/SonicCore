@@ -22,9 +22,6 @@ cmake-build-*/
 # VS Code - configuracoes locais
 .vscode/
 
-# Dependencias externas
-external/JUCE/
-
 # Arquivos temporarios
 *.tmp
 *.temp

@@ -2,144 +2,253 @@
 
 ### An Open-Source Digital Guitar Processing Platform
 
-SonicCore is an independent open-source project focused on developing a digital guitar processing platform, combining real-time audio processing, digital effects, amplifier simulation, cabinet modeling and MIDI control.
+SonicCore is an independent open-source project focused on developing a digital guitar processing platform, combining real-time audio processing, guitar effects, amplifier simulation, cabinet modeling, and a flexible software architecture.
 
-The project aims to explore a flexible and modular architecture for guitar signal processing, starting with a desktop application and investigating the possibilities of future embedded hardware implementations.
+The project aims to explore how modern audio processing technologies can be brought together to create a flexible, extensible, and accessible guitar processing environment.
 
-**Status:** Early Development  
-**Version:** 0.1.0  
-**Platform:** Windows (initial development environment)  
-**Language:** C++  
-**Build System:** CMake
+SonicCore is being developed from the ground up, with an initial focus on desktop software and long-term research into dedicated hardware possibilities.
 
 ---
 
 ## Project Vision
 
-The goal of SonicCore is to develop an independent platform for digital guitar processing, providing a modular foundation for building and managing guitar tones.
+The vision behind SonicCore is to create a modular digital guitar processing platform capable of handling the entire signal chain, from the instrument's input to the final processed audio output.
 
-The project is inspired by the possibilities of modern multi-effects processors and open-source audio technologies.
+Rather than building a conventional collection of guitar effects, SonicCore aims to establish a flexible processing architecture where individual components can evolve independently.
 
-Rather than focusing exclusively on a graphical interface, SonicCore aims to develop its own audio processing architecture, allowing individual components to evolve independently.
+The long-term goal is to provide an environment for guitarists, developers, and audio enthusiasts to experiment with digital guitar processing technologies.
 
-## Main Goals
+## Core Objectives
 
-- Real-time digital audio processing.
-- Modular guitar effects architecture.
-- Amplifier simulation.
-- Impulse Response (IR) support.
-- Neural Amp Modeler (NAM) integration research.
-- Preset management.
-- MIDI control and communication.
-- Desktop application with a graphical interface.
-- Hardware architecture research.
-
-## Architecture
-
-SonicCore is planned around independent modules:
-
-| Module | Responsibility |
-|---|---|
-| Audio Engine | Real-time audio processing |
-| Effects Engine | Digital guitar effects |
-| Amp Engine | Amplifier simulation |
-| Cabinet Engine | IR and cabinet processing |
-| MIDI Engine | MIDI communication and control |
-| Preset System | Preset creation and management |
-| User Interface | Graphical application and controls |
-| Hardware Abstraction | Hardware-specific integration |
-
-This modular approach is intended to make the platform easier to maintain, expand and adapt to different environments.
-
-## Technology Stack
-
-The project is being developed using:
-
-- **C++** — Core development language.
-- **CMake** — Build system and project configuration.
-- **JUCE** — Planned framework for audio applications and DSP.
-- **Git** — Version control.
-- **Visual Studio / MSVC** — C++ compilation toolchain.
-
-Additional technologies may be introduced as development progresses.
-
-## Development Roadmap
-
-### Phase 1 — Project Foundation
-- [x] Initial repository structure.
-- [x] CMake configuration.
-- [x] C++ compiler setup.
-- [x] First executable prototype.
-- [ ] JUCE integration.
-
-### Phase 2 — Desktop Audio Engine
-- [ ] Audio device detection.
-- [ ] Audio input and output.
-- [ ] Real-time audio processing.
-- [ ] Basic DSP architecture.
-- [ ] Initial graphical interface.
-
-### Phase 3 — Effects Processing
-- [ ] Noise Gate.
-- [ ] Equalizer.
-- [ ] Overdrive and Distortion.
-- [ ] Modulation effects.
-- [ ] Delay and Reverb.
-
-### Phase 4 — Advanced Processing
-- [ ] Amplifier simulation.
-- [ ] Impulse Response loading.
-- [ ] NAM compatibility research.
-- [ ] Advanced signal routing.
-
-### Phase 5 — Platform Expansion
-- [ ] Preset management improvements.
-- [ ] MIDI integration.
-- [ ] Hardware compatibility research.
-- [ ] Embedded platform feasibility study.
-
-*Roadmap items represent development goals, not currently available features.*
-
-## Hardware Research
-
-One of the project's research directions involves studying digital multi-effects hardware architectures, including the Sonicake Smart Box (QME-20).
-
-This research aims to understand hardware limitations, audio processing capabilities, memory requirements and possible integration approaches.
-
-SonicCore is an independent project. It does not currently provide custom firmware or confirmed compatibility with the Sonicake Smart Box.
-
-## Open-Source Philosophy
-
-SonicCore aims to be developed independently, with an emphasis on:
-
-- Original and maintainable code.
-- Modular architecture.
-- Technical documentation.
-- Transparency in development.
-- Community collaboration.
-- Respect for third-party licenses and intellectual property.
-
-## Contributing
-
-Contributions, suggestions and technical discussions will be welcome as the project matures.
-
-Areas of interest include:
-
-- Digital Signal Processing (DSP).
-- C++ audio development.
-- Guitar effects modeling.
-- Audio hardware research.
-- Embedded systems.
-- Software architecture.
-
-## Project Status
-
-SonicCore is currently in its initial development stage.
-
-The first milestone is establishing a working desktop application and building the foundations of its audio engine.
-
-More information, documentation and development updates will be added as the project progresses.
+- Develop a real-time digital audio processing engine.
+- Implement a modular guitar effects architecture.
+- Explore amplifier and cabinet simulation technologies.
+- Support Impulse Response (IR) processing.
+- Research Neural Amp Modeler (NAM) integration.
+- Implement preset management and MIDI control.
+- Explore potential dedicated hardware implementations.
+- Maintain an open-source and community-oriented development model.
 
 ---
 
-**SonicCore — Building an independent platform for digital guitar processing.**
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| C++20 | Core application and audio processing |
+| CMake | Build system and project configuration |
+| JUCE 6.0.8 | Desktop application framework and audio infrastructure |
+| Visual Studio 2026 | Windows development environment |
+| Git | Version control |
+
+The technology stack may evolve as the project develops.
+
+---
+
+## Architecture
+
+SonicCore is being designed around independent modules to support maintainability, extensibility, and future development.
+
+The planned architecture includes:
+
+| Module | Responsibility |
+|---|---|
+| User Interface | Desktop application and user interaction |
+| Audio Engine | Real-time audio input, processing, and output |
+| Effects Engine | Guitar effects and signal processing |
+| Amp Engine | Amplifier simulation |
+| Cabinet Engine | Cabinet simulation and IR processing |
+| MIDI Engine | External MIDI control |
+| Preset System | Preset creation, storage, and management |
+| Hardware Research | Exploration of dedicated hardware possibilities |
+
+These modules represent the intended architecture. Not all components have been implemented yet.
+
+---
+
+## Current Development Status
+
+SonicCore is currently in its early development stage.
+
+### Implemented
+
+- Initial CMake project configuration.
+- JUCE framework integration as a Git submodule.
+- Initial desktop GUI application.
+- Basic application window and component structure.
+- Windows build configuration using Visual Studio.
+
+### In Development
+
+- Audio device management.
+- Real-time audio input and output.
+- Core audio engine architecture.
+- Signal monitoring.
+
+### Planned
+
+- Noise Gate.
+- Equalizer.
+- Overdrive and Distortion.
+- Chorus, Delay, and Reverb.
+- Amplifier simulation.
+- Cabinet simulation and IR loading.
+- NAM integration research.
+- MIDI control.
+- Preset management.
+- Hardware feasibility research.
+
+**Note:** SonicCore currently has a working graphical application, but real-time guitar signal processing has not yet been implemented.
+
+---
+
+## Getting Started
+
+### Requirements
+
+To build SonicCore on Windows, you will need:
+
+- Windows 10 or later.
+- Git.
+- CMake 3.22 or later.
+- Visual Studio with C++ desktop development tools.
+- Windows SDK.
+
+### Clone the Repository
+
+```bash
+git clone --recurse-submodules https://github.com/YOUR_USERNAME/SonicCore.git
+cd SonicCore
+```
+
+If you have already cloned the repository without its submodules:
+
+```bash
+git submodule update --init --recursive
+```
+
+### Configure the Project
+
+```bash
+cmake -S . -B build -G "Visual Studio 18 2026" -A x64
+```
+
+### Build
+
+```bash
+cmake --build build --config Debug
+```
+
+### Run
+
+The generated executable is located at:
+
+```text
+build/SonicCore_artefacts/Debug/SonicCore.exe
+```
+
+---
+
+## Repository Structure
+
+```text
+SonicCore/
+│
+├── external/
+│   └── JUCE/              # JUCE framework submodule
+│
+├── src/
+│   ├── main.cpp           # Application entry point
+│   ├── MainComponent.h    # Main GUI component
+│   └── MainComponent.cpp  # GUI implementation
+│
+├── engine/                # Audio engine (planned)
+├── effects/               # Effects modules (planned)
+├── presets/               # Preset system (planned)
+│
+├── CMakeLists.txt
+├── .gitmodules
+├── .gitignore
+└── README.md
+```
+
+Some directories are reserved for future development and may not contain implementation files yet.
+
+---
+
+## Development Roadmap
+
+| Stage | Focus | Status |
+|---|---|---|
+| 01 | Project foundation | Completed |
+| 02 | JUCE desktop application | Completed |
+| 03 | Audio device management | Planned |
+| 04 | Real-time audio engine | Planned |
+| 05 | Initial DSP effects | Planned |
+| 06 | Amplifier and cabinet simulation | Planned |
+| 07 | IR and NAM research | Planned |
+| 08 | Presets and MIDI | Planned |
+| 09 | Hardware research | Planned |
+
+The roadmap is subject to change as technical research and development progress.
+
+---
+
+## Hardware Research
+
+In addition to desktop development, SonicCore includes a long-term research direction focused on dedicated digital guitar processing hardware.
+
+This research explores:
+
+- Embedded audio processing architectures.
+- DSP and processor capabilities.
+- Audio codec technologies.
+- Real-time processing constraints.
+- Hardware/software integration.
+
+Hardware compatibility and custom firmware development are research topics only. No third-party device compatibility is currently guaranteed.
+
+---
+
+## Open Source Philosophy
+
+SonicCore is intended to be an open-source project developed through experimentation, documentation, and community collaboration.
+
+The project values:
+
+- Modular and maintainable code.
+- Technical transparency.
+- Clear documentation.
+- Respect for third-party licenses.
+- Reproducible development processes.
+- Community contributions.
+
+---
+
+## Contributing
+
+Contributions, technical discussions, suggestions, and ideas are welcome as the project matures.
+
+Potential contribution areas include:
+
+- Digital Signal Processing (DSP).
+- Audio software architecture.
+- Guitar effects development.
+- Amplifier and cabinet modeling.
+- MIDI integration.
+- Embedded audio research.
+- Documentation and testing.
+
+Please open an issue before starting substantial changes so development efforts can remain coordinated.
+
+---
+
+## License
+
+The project license has not yet been selected.
+
+A license will be added before establishing the project's contribution and redistribution terms.
+
+---
+
+**SonicCore — Exploring the future of open-source digital guitar processing.**
