@@ -4,7 +4,7 @@
 
 SonicCore is an independent open-source project focused on developing a digital guitar processing platform, combining real-time audio processing, guitar effects, amplifier simulation, cabinet modeling, and a flexible software architecture.
 
-The project aims to explore how modern audio processing technologies can be brought together to create a flexible, extensible, and accessible guitar processing environment.
+The project explores how modern audio processing technologies can be brought together to create a flexible, extensible, and accessible guitar processing environment.
 
 SonicCore is being developed from the ground up, with an initial focus on desktop software and long-term research into dedicated hardware possibilities.
 
@@ -62,28 +62,35 @@ The planned architecture includes:
 | Preset System | Preset creation, storage, and management |
 | Hardware Research | Exploration of dedicated hardware possibilities |
 
-These modules represent the intended architecture. Not all components have been implemented yet.
+The Audio Engine is the first processing module being developed. Other modules will be introduced as the project evolves.
 
 ---
 
 ## Current Development Status
 
-SonicCore is currently in its early development stage.
+SonicCore is in its early development stage. The initial desktop application and a basic audio processing foundation are now implemented.
 
 ### Implemented
 
 - Initial CMake project configuration.
 - JUCE framework integration as a Git submodule.
 - Initial desktop GUI application.
-- Basic application window and component structure.
-- Windows build configuration using Visual Studio.
+- Audio device management through JUCE.
+- Audio input and output device configuration.
+- Input channel selection:
+  - Input 1
+  - Input 2
+  - Both inputs
+- Basic input signal level monitoring.
+- Initial Audio Engine implementation.
+- Audio pass-through functionality with selectable input channels.
+- Separation of audio processing logic from the main GUI component.
 
 ### In Development
 
-- Audio device management.
-- Real-time audio input and output.
-- Core audio engine architecture.
-- Signal monitoring.
+- Improving the real-time audio processing architecture.
+- Establishing the foundation for a modular DSP effects chain.
+- Preparing the processing pipeline for guitar effects.
 
 ### Planned
 
@@ -98,7 +105,7 @@ SonicCore is currently in its early development stage.
 - Preset management.
 - Hardware feasibility research.
 
-**Note:** SonicCore currently has a working graphical application, but real-time guitar signal processing has not yet been implemented.
+**Current limitation:** SonicCore can receive audio from an audio interface, monitor input levels, and route the selected input to the output through a basic pass-through implementation. Guitar effects and tone processing have not yet been implemented.
 
 ---
 
@@ -155,16 +162,16 @@ build/SonicCore_artefacts/Debug/SonicCore.exe
 SonicCore/
 │
 ├── external/
-│   └── JUCE/              # JUCE framework submodule
+│   └── JUCE/                    # JUCE framework submodule
 │
 ├── src/
-│   ├── main.cpp           # Application entry point
-│   ├── MainComponent.h    # Main GUI component
-│   └── MainComponent.cpp  # GUI implementation
-│
-├── engine/                # Audio engine (planned)
-├── effects/               # Effects modules (planned)
-├── presets/               # Preset system (planned)
+│   ├── AudioEngine/
+│   │   ├── AudioEngine.h        # Audio engine interface
+│   │   └── AudioEngine.cpp      # Audio processing implementation
+│   │
+│   ├── main.cpp                 # Application entry point
+│   ├── MainComponent.h          # Main GUI component
+│   └── MainComponent.cpp        # GUI and audio device integration
 │
 ├── CMakeLists.txt
 ├── .gitmodules
@@ -172,7 +179,7 @@ SonicCore/
 └── README.md
 ```
 
-Some directories are reserved for future development and may not contain implementation files yet.
+The repository structure will expand as new processing modules and application features are implemented.
 
 ---
 
@@ -182,13 +189,14 @@ Some directories are reserved for future development and may not contain impleme
 |---|---|---|
 | 01 | Project foundation | Completed |
 | 02 | JUCE desktop application | Completed |
-| 03 | Audio device management | Planned |
-| 04 | Real-time audio engine | Planned |
-| 05 | Initial DSP effects | Planned |
-| 06 | Amplifier and cabinet simulation | Planned |
-| 07 | IR and NAM research | Planned |
-| 08 | Presets and MIDI | Planned |
-| 09 | Hardware research | Planned |
+| 03 | Audio device management and input monitoring | Completed |
+| 04 | Initial Audio Engine and pass-through | Completed |
+| 05 | Modular DSP processing architecture | In Progress |
+| 06 | Initial guitar effects | Planned |
+| 07 | Amplifier and cabinet simulation | Planned |
+| 08 | IR and NAM research | Planned |
+| 09 | Presets and MIDI | Planned |
+| 10 | Hardware research | Planned |
 
 The roadmap is subject to change as technical research and development progress.
 
