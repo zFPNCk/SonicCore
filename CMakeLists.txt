@@ -31,6 +31,8 @@ target_sources(SonicCore
         src/main.cpp
         src/MainComponent.h
         src/MainComponent.cpp
+        src/AudioEngine/AudioEngine.h
+        src/AudioEngine/AudioEngine.cpp
 )
 
 # JUCE configuration
