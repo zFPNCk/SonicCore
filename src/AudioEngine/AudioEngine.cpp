@@ -1,6 +1,11 @@
 
 #include "AudioEngine.h"
 
+void AudioEngine::prepare(double sampleRate, int numChannels)
+{
+    noiseGate.prepare(sampleRate, numChannels);
+}
+
 void AudioEngine::setPassThroughEnabled(bool enabled)
 {
     passThroughEnabled.store(
@@ -16,6 +21,36 @@ bool AudioEngine::isPassThroughEnabled() const
     );
 }
 
+void AudioEngine::setNoiseGateEnabled(bool enabled)
+{
+    noiseGateEnabled.store(
+        enabled,
+        std::memory_order_relaxed
+    );
+}
+
+bool AudioEngine::isNoiseGateEnabled() const
+{
+    return noiseGateEnabled.load(
+        std::memory_order_relaxed
+    );
+}
+
+void AudioEngine::setNoiseGateThreshold(float thresholdDb)
+{
+    noiseGate.setThreshold(thresholdDb);
+}
+
+void AudioEngine::setNoiseGateAttack(float attackMs)
+{
+    noiseGate.setAttack(attackMs);
+}
+
+void AudioEngine::setNoiseGateRelease(float releaseMs)
+{
+    noiseGate.setRelease(releaseMs);
+}
+
 void AudioEngine::processBlock(
     const float* const* inputChannelData,
     int numInputChannels,
@@ -28,7 +63,7 @@ void AudioEngine::processBlock(
     if (outputChannelData == nullptr || numOutputChannels <= 0)
         return;
 
-    // Keep every output silent by default.
+    // Clear outputs before processing.
     for (int channel = 0; channel < numOutputChannels; ++channel)
     {
         if (outputChannelData[channel] != nullptr)
@@ -43,10 +78,7 @@ void AudioEngine::processBlock(
     if (!passThroughEnabled.load(std::memory_order_relaxed))
         return;
 
-    if (inputChannelData == nullptr || outputChannelData == nullptr)
-        return;
-
-    if (numInputChannels <= 0 || numOutputChannels <= 0)
+    if (inputChannelData == nullptr || numInputChannels <= 0)
         return;
 
     // Input 1: duplicate microphone signal to outputs.
@@ -104,6 +136,22 @@ void AudioEngine::processBlock(
                     outputChannelData[channel],
                     inputChannelData[channel],
                     numSamples
+                );
+            }
+        }
+    }
+
+    // Apply Noise Gate after input routing.
+    if (noiseGateEnabled.load(std::memory_order_relaxed))
+    {
+        for (int channel = 0; channel < numOutputChannels; ++channel)
+        {
+            if (outputChannelData[channel] != nullptr)
+            {
+                noiseGate.processBlock(
+                    outputChannelData[channel],
+                    numSamples,
+                    channel
                 );
             }
         }

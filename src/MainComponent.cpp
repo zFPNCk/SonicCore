@@ -116,6 +116,135 @@ MainComponent::MainComponent()
         );
     };
 
+    // Noise Gate section
+    noiseGateLabel.setText(
+        "NOISE GATE",
+        juce::dontSendNotification
+    );
+
+    noiseGateLabel.setFont(
+        juce::Font(16.0f, juce::Font::bold)
+    );
+
+    // Noise Gate button
+    noiseGateButton.setButtonText("Enable Noise Gate");
+
+    noiseGateButton.setColour(
+        juce::TextButton::buttonColourId,
+        juce::Colour(55, 130, 220)
+    );
+
+    noiseGateButton.setColour(
+        juce::TextButton::textColourOffId,
+        juce::Colours::white
+    );
+
+    noiseGateButton.setColour(
+        juce::TextButton::textColourOnId,
+        juce::Colours::white
+    );
+
+    noiseGateButton.onClick = [this]()
+    {
+        const bool newState = !audioEngine.isNoiseGateEnabled();
+
+        audioEngine.setNoiseGateEnabled(newState);
+
+        noiseGateButton.setButtonText(
+            newState
+                ? "Disable Noise Gate"
+                : "Enable Noise Gate"
+        );
+
+        noiseGateButton.setColour(
+            juce::TextButton::buttonColourId,
+            newState
+                ? juce::Colour(190, 65, 65)
+                : juce::Colour(55, 130, 220)
+        );
+    };
+
+    // Threshold
+    thresholdLabel.setText(
+        "Threshold (dB)",
+        juce::dontSendNotification
+    );
+
+    thresholdSlider.setSliderStyle(
+        juce::Slider::LinearHorizontal
+    );
+
+    thresholdSlider.setRange(-80.0, 0.0, 1.0);
+    thresholdSlider.setValue(-45.0);
+
+    thresholdSlider.setTextBoxStyle(
+        juce::Slider::TextBoxRight,
+        false,
+        70,
+        25
+    );
+
+    thresholdSlider.onValueChange = [this]()
+    {
+        audioEngine.setNoiseGateThreshold(
+            static_cast<float>(thresholdSlider.getValue())
+        );
+    };
+
+    // Attack
+    attackLabel.setText(
+        "Attack (ms)",
+        juce::dontSendNotification
+    );
+
+    attackSlider.setSliderStyle(
+        juce::Slider::LinearHorizontal
+    );
+
+    attackSlider.setRange(0.1, 100.0, 0.1);
+    attackSlider.setValue(5.0);
+
+    attackSlider.setTextBoxStyle(
+        juce::Slider::TextBoxRight,
+        false,
+        70,
+        25
+    );
+
+    attackSlider.onValueChange = [this]()
+    {
+        audioEngine.setNoiseGateAttack(
+            static_cast<float>(attackSlider.getValue())
+        );
+    };
+
+    // Release
+    releaseLabel.setText(
+        "Release (ms)",
+        juce::dontSendNotification
+    );
+
+    releaseSlider.setSliderStyle(
+        juce::Slider::LinearHorizontal
+    );
+
+    releaseSlider.setRange(5.0, 1000.0, 1.0);
+    releaseSlider.setValue(150.0);
+
+    releaseSlider.setTextBoxStyle(
+        juce::Slider::TextBoxRight,
+        false,
+        70,
+        25
+    );
+
+    releaseSlider.onValueChange = [this]()
+    {
+        audioEngine.setNoiseGateRelease(
+            static_cast<float>(releaseSlider.getValue())
+        );
+    };
+
     // Register interface components
     addAndMakeVisible(titleLabel);
     addAndMakeVisible(subtitleLabel);
@@ -126,6 +255,17 @@ MainComponent::MainComponent()
     addAndMakeVisible(inputChannelLabel);
     addAndMakeVisible(inputChannelSelector);
     addAndMakeVisible(passThroughButton);
+    addAndMakeVisible(noiseGateLabel);
+    addAndMakeVisible(noiseGateButton);
+
+    addAndMakeVisible(thresholdLabel);
+    addAndMakeVisible(thresholdSlider);
+
+    addAndMakeVisible(attackLabel);
+    addAndMakeVisible(attackSlider);
+
+    addAndMakeVisible(releaseLabel);
+    addAndMakeVisible(releaseSlider);
 
     // Initialize audio devices
     const auto error = audioDeviceManager.initialise(
@@ -166,7 +306,7 @@ MainComponent::MainComponent()
     // Update interface periodically
     startTimerHz(30);
 
-    setSize(1000, 800);
+    setSize(1000, 950);
 }
 
 MainComponent::~MainComponent()
@@ -180,6 +320,7 @@ void MainComponent::paint(juce::Graphics& g)
 {
     g.fillAll(juce::Colour(18, 20, 25));
 
+    // Title accent
     g.setColour(juce::Colour(55, 130, 220));
 
     g.fillRoundedRectangle(
@@ -190,22 +331,24 @@ void MainComponent::paint(juce::Graphics& g)
         2.0f
     );
 
+    // Input configuration panel
     g.setColour(juce::Colour(38, 42, 50));
-
-    g.drawRoundedRectangle(
-    20.0f,
-    530.0f,
-    getWidth() - 40.0f,
-    260.0f,
-    8.0f,
-    1.0f
-    );
 
     g.drawRoundedRectangle(
         20.0f,
         530.0f,
         getWidth() - 40.0f,
-        150.0f,
+        260.0f,
+        8.0f,
+        1.0f
+    );
+
+    // Noise Gate panel
+    g.drawRoundedRectangle(
+        20.0f,
+        805.0f,
+        getWidth() - 40.0f,
+        125.0f,
         8.0f,
         1.0f
     );
@@ -215,12 +358,15 @@ void MainComponent::resized()
 {
     const int width = getWidth();
 
+    // Header
     titleLabel.setBounds(30, 20, width - 60, 45);
     subtitleLabel.setBounds(30, 65, width - 60, 25);
 
+    // Audio device configuration
     deviceLabel.setBounds(40, 140, width - 80, 30);
     deviceSelector->setBounds(40, 175, width - 80, 325);
 
+    // Input configuration
     inputChannelLabel.setBounds(40, 535, width - 80, 25);
     inputChannelSelector.setBounds(40, 565, width - 80, 30);
 
@@ -229,7 +375,22 @@ void MainComponent::resized()
 
     passThroughButton.setBounds(40, 680, 220, 35);
 
-    statusLabel.setBounds(40, 730, width - 80, 30);
+    // Noise Gate panel
+    noiseGateLabel.setBounds(40, 810, 200, 25);
+
+    noiseGateButton.setBounds(760, 808, 200, 30);
+
+    thresholdLabel.setBounds(40, 845, 130, 25);
+    thresholdSlider.setBounds(170, 845, 790, 25);
+
+    attackLabel.setBounds(40, 875, 130, 25);
+    attackSlider.setBounds(170, 875, 790, 25);
+
+    releaseLabel.setBounds(40, 905, 130, 25);
+    releaseSlider.setBounds(170, 905, 790, 25);
+
+    // Status
+    statusLabel.setBounds(40, 930, width - 80, 20);
 }
 
 void MainComponent::audioDeviceIOCallbackWithContext(
@@ -304,7 +465,18 @@ void MainComponent::audioDeviceAboutToStart(
     juce::AudioIODevice* device
 )
 {
-    juce::ignoreUnused(device);
+    if (device != nullptr)
+    {
+        const double sampleRate = device->getCurrentSampleRate();
+
+        const int outputChannels =
+            device->getActiveOutputChannels().countNumberOfSetBits();
+
+        audioEngine.prepare(
+            sampleRate,
+            juce::jmax(1, outputChannels)
+        );
+    }
 
     peakLevel.store(0.0f, std::memory_order_relaxed);
 }

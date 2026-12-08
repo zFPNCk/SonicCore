@@ -33,6 +33,8 @@ target_sources(SonicCore
         src/MainComponent.cpp
         src/AudioEngine/AudioEngine.h
         src/AudioEngine/AudioEngine.cpp
+        src/Effects/NoiseGate/NoiseGate.h
+        src/Effects/NoiseGate/NoiseGate.cpp
 )
 
 # JUCE configuration

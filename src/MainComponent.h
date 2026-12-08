@@ -29,19 +29,32 @@ private:
 
     std::atomic<int> selectedInputMode { 2 };
 
-    // Interface
-    juce::Label titleLabel;
-    juce::Label subtitleLabel;
-    juce::Label deviceLabel;
-    juce::Label inputLabel;
-    juce::Label statusLabel;
+// Interface
+juce::Label titleLabel;
+juce::Label subtitleLabel;
+juce::Label deviceLabel;
+juce::Label inputLabel;
+juce::Label statusLabel;
 
-    juce::ProgressBar inputLevelBar;
+juce::ProgressBar inputLevelBar;
 
-    juce::Label inputChannelLabel;
-    juce::ComboBox inputChannelSelector;
+juce::Label inputChannelLabel;
+juce::ComboBox inputChannelSelector;
 
-    juce::TextButton passThroughButton;
+juce::TextButton passThroughButton;
+
+// Noise Gate controls
+juce::Label noiseGateLabel;
+juce::TextButton noiseGateButton;
+
+juce::Label thresholdLabel;
+juce::Slider thresholdSlider;
+
+juce::Label attackLabel;
+juce::Slider attackSlider;
+
+juce::Label releaseLabel;
+juce::Slider releaseSlider;
 
     // AudioIODeviceCallback
     void audioDeviceIOCallbackWithContext(
