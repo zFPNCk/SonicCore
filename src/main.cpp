@@ -1,20 +1,55 @@
 
-#include <iostream>
+#include <JuceHeader.h>
+#include "MainComponent.h"
 
-int main()
+class SonicCoreApplication : public juce::JUCEApplication
 {
-    std::cout << "================================\n";
-    std::cout << "          SONICCORE             \n";
-    std::cout << "       Desktop Engine 0.1       \n";
-    std::cout << "================================\n\n";
+public:
+    const juce::String getApplicationName() override
+    {
+        return "SonicCore";
+    }
 
-    std::cout << "Sistema inicializado.\n";
-    std::cout << "Audio Engine: aguardando implementacao.\n";
-    std::cout << "Status: OK\n\n";
+    const juce::String getApplicationVersion() override
+    {
+        return "0.1.0";
+    }
 
-    std::cout << "Pressione ENTER para fechar o programa.";
+    void initialise(const juce::String&) override
+    {
+        mainWindow = std::make_unique<MainWindow>(getApplicationName());
+    }
 
-    std::cin.get();
+    void shutdown() override
+    {
+        mainWindow.reset();
+    }
 
-    return 0;
-}
+private:
+    class MainWindow : public juce::DocumentWindow
+    {
+    public:
+        MainWindow(juce::String name)
+            : DocumentWindow(
+                name,
+                juce::Colour(18, 20, 25),
+                DocumentWindow::allButtons
+            )
+        {
+            setUsingNativeTitleBar(true);
+            setContentOwned(new MainComponent(), true);
+            centreWithSize(900, 600);
+            setResizable(true, true);
+            setVisible(true);
+        }
+
+        void closeButtonPressed() override
+        {
+            juce::JUCEApplication::getInstance()->systemRequestedQuit();
+        }
+    };
+
+    std::unique_ptr<MainWindow> mainWindow;
+};
+
+START_JUCE_APPLICATION(SonicCoreApplication)
