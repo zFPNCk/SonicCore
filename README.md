@@ -117,7 +117,7 @@ To build SonicCore on Windows, you will need:
 ### Clone the Repository
 
 ```bash
-git clone --recurse-submodules https://github.com/YOUR_USERNAME/SonicCore.git
+git clone --recurse-submodules https://github.com/zFPNCk/SonicCore.git
 cd SonicCore
 ```
 
