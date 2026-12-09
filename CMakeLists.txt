@@ -43,6 +43,10 @@ target_sources(SonicCore
         # Limiter
         src/Effects/Limiter/Limiter.h
         src/Effects/Limiter/Limiter.cpp
+
+        # User Interface - Effect Browser
+        src/UI/EffectBrowser/EffectBrowser.h
+        src/UI/EffectBrowser/EffectBrowser.cpp
 )
 
 # JUCE configuration
