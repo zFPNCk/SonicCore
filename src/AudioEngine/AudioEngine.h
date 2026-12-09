@@ -5,6 +5,7 @@
 #include <atomic>
 
 #include "../Effects/NoiseGate/NoiseGate.h"
+#include "../Effects/Limiter/Limiter.h"
 
 class AudioEngine
 {
@@ -23,6 +24,18 @@ public:
     void setNoiseGateAttack(float attackMs);
     void setNoiseGateRelease(float releaseMs);
 
+    // Output Gain
+    void setOutputGain(float gainDb);
+    float getOutputGain() const;
+
+    // Output Limiter
+    void setLimiterEnabled(bool enabled);
+    bool isLimiterEnabled() const;
+
+    void setLimiterThreshold(float thresholdDb);
+    void setLimiterAttack(float attackMs);
+    void setLimiterRelease(float releaseMs);
+
     void processBlock(
         const float* const* inputChannelData,
         int numInputChannels,
@@ -35,6 +48,10 @@ public:
 private:
     std::atomic<bool> passThroughEnabled { false };
     std::atomic<bool> noiseGateEnabled { false };
+    std::atomic<bool> limiterEnabled { false };
+
+    std::atomic<float> outputGainDb { 0.0f };
 
     NoiseGate noiseGate;
+    Limiter limiter;
 };

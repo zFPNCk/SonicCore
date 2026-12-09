@@ -245,27 +245,229 @@ MainComponent::MainComponent()
         );
     };
 
+    // Output Gain section
+    outputGainLabel.setText(
+        "OUTPUT GAIN",
+        juce::dontSendNotification
+    );
+
+    outputGainLabel.setFont(
+        juce::Font(16.0f, juce::Font::bold)
+    );
+
+    // Output Gain slider
+    outputGainSlider.setSliderStyle(
+        juce::Slider::LinearHorizontal
+    );
+
+    outputGainSlider.setRange(-60.0, 12.0, 0.1);
+
+    outputGainSlider.setValue(
+        0.0,
+        juce::dontSendNotification
+    );
+
+    outputGainSlider.setTextBoxStyle(
+        juce::Slider::TextBoxRight,
+        false,
+        70,
+        25
+    );
+
+    outputGainSlider.onValueChange = [this]()
+    {
+        audioEngine.setOutputGain(
+            static_cast<float>(outputGainSlider.getValue())
+        );
+    };
+
+    // Output Limiter section
+    limiterLabel.setText(
+        "OUTPUT LIMITER",
+        juce::dontSendNotification
+    );
+
+    limiterLabel.setFont(
+        juce::Font(16.0f, juce::Font::bold)
+    );
+
+    // Limiter button
+    limiterButton.setButtonText("Enable Limiter");
+
+    limiterButton.setColour(
+        juce::TextButton::buttonColourId,
+        juce::Colour(55, 130, 220)
+    );
+
+    limiterButton.setColour(
+        juce::TextButton::textColourOffId,
+        juce::Colours::white
+    );
+
+    limiterButton.setColour(
+        juce::TextButton::textColourOnId,
+        juce::Colours::white
+    );
+
+    limiterButton.onClick = [this]()
+    {
+        const bool newState = !audioEngine.isLimiterEnabled();
+
+        audioEngine.setLimiterEnabled(newState);
+
+        limiterButton.setButtonText(
+            newState
+                ? "Disable Limiter"
+                : "Enable Limiter"
+        );
+
+        limiterButton.setColour(
+            juce::TextButton::buttonColourId,
+            newState
+                ? juce::Colour(190, 65, 65)
+                : juce::Colour(55, 130, 220)
+        );
+    };
+
+    // Limiter Threshold
+    limiterThresholdLabel.setText(
+        "Threshold (dB)",
+        juce::dontSendNotification
+    );
+
+    limiterThresholdSlider.setSliderStyle(
+        juce::Slider::LinearHorizontal
+    );
+
+    limiterThresholdSlider.setRange(-24.0, 0.0, 0.1);
+    limiterThresholdSlider.setValue(
+        -1.0,
+        juce::dontSendNotification
+    );
+
+    limiterThresholdSlider.setTextBoxStyle(
+        juce::Slider::TextBoxRight,
+        false,
+        70,
+        25
+    );
+
+    limiterThresholdSlider.onValueChange = [this]()
+    {
+        audioEngine.setLimiterThreshold(
+            static_cast<float>(
+                limiterThresholdSlider.getValue()
+            )
+        );
+    };
+
+    // Limiter Attack
+    limiterAttackLabel.setText(
+        "Attack (ms)",
+        juce::dontSendNotification
+    );
+
+    limiterAttackSlider.setSliderStyle(
+        juce::Slider::LinearHorizontal
+    );
+
+    limiterAttackSlider.setRange(0.1, 50.0, 0.1);
+    limiterAttackSlider.setValue(
+        1.0,
+        juce::dontSendNotification
+    );
+
+    limiterAttackSlider.setTextBoxStyle(
+        juce::Slider::TextBoxRight,
+        false,
+        70,
+        25
+    );
+
+    limiterAttackSlider.onValueChange = [this]()
+    {
+        audioEngine.setLimiterAttack(
+            static_cast<float>(
+                limiterAttackSlider.getValue()
+            )
+        );
+    };
+
+    // Limiter Release
+    limiterReleaseLabel.setText(
+        "Release (ms)",
+        juce::dontSendNotification
+    );
+
+    limiterReleaseSlider.setSliderStyle(
+        juce::Slider::LinearHorizontal
+    );
+
+    limiterReleaseSlider.setRange(10.0, 1000.0, 1.0);
+    limiterReleaseSlider.setValue(
+        100.0,
+        juce::dontSendNotification
+    );
+
+    limiterReleaseSlider.setTextBoxStyle(
+        juce::Slider::TextBoxRight,
+        false,
+        70,
+        25
+    );
+
+    limiterReleaseSlider.onValueChange = [this]()
+    {
+        audioEngine.setLimiterRelease(
+            static_cast<float>(
+                limiterReleaseSlider.getValue()
+            )
+        );
+    };
+
+    // Scrollable interface
+    viewport.setViewedComponent(&contentComponent, false);
+    viewport.setScrollBarsShown(true, false);
+    viewport.setScrollBarThickness(12);
+
+    addAndMakeVisible(viewport);    
+
     // Register interface components
-    addAndMakeVisible(titleLabel);
-    addAndMakeVisible(subtitleLabel);
-    addAndMakeVisible(deviceLabel);
-    addAndMakeVisible(inputLabel);
-    addAndMakeVisible(statusLabel);
-    addAndMakeVisible(inputLevelBar);
-    addAndMakeVisible(inputChannelLabel);
-    addAndMakeVisible(inputChannelSelector);
-    addAndMakeVisible(passThroughButton);
-    addAndMakeVisible(noiseGateLabel);
-    addAndMakeVisible(noiseGateButton);
+    contentComponent.addAndMakeVisible(titleLabel);
+    contentComponent.addAndMakeVisible(subtitleLabel);
+    contentComponent.addAndMakeVisible(deviceLabel);
+    contentComponent.addAndMakeVisible(inputLabel);
+    contentComponent.addAndMakeVisible(statusLabel);
+    contentComponent.addAndMakeVisible(inputLevelBar);
+    contentComponent.addAndMakeVisible(inputChannelLabel);
+    contentComponent.addAndMakeVisible(inputChannelSelector);
+    contentComponent.addAndMakeVisible(passThroughButton);
+    contentComponent.addAndMakeVisible(noiseGateLabel);
+    contentComponent.addAndMakeVisible(noiseGateButton);
 
-    addAndMakeVisible(thresholdLabel);
-    addAndMakeVisible(thresholdSlider);
+    contentComponent.addAndMakeVisible(thresholdLabel);
+    contentComponent.addAndMakeVisible(thresholdSlider);
 
-    addAndMakeVisible(attackLabel);
-    addAndMakeVisible(attackSlider);
+    contentComponent.addAndMakeVisible(attackLabel);
+    contentComponent.addAndMakeVisible(attackSlider);
 
-    addAndMakeVisible(releaseLabel);
-    addAndMakeVisible(releaseSlider);
+    contentComponent.addAndMakeVisible(releaseLabel);
+    contentComponent.addAndMakeVisible(releaseSlider);
+
+    contentComponent.addAndMakeVisible(outputGainLabel);
+    contentComponent.addAndMakeVisible(outputGainSlider);
+
+    contentComponent.addAndMakeVisible(limiterLabel);
+    contentComponent.addAndMakeVisible(limiterButton);
+
+    contentComponent.addAndMakeVisible(limiterThresholdLabel);
+    contentComponent.addAndMakeVisible(limiterThresholdSlider);
+
+    contentComponent.addAndMakeVisible(limiterAttackLabel);
+    contentComponent.addAndMakeVisible(limiterAttackSlider);
+
+    contentComponent.addAndMakeVisible(limiterReleaseLabel);
+    contentComponent.addAndMakeVisible(limiterReleaseSlider);
 
     // Initialize audio devices
     const auto error = audioDeviceManager.initialise(
@@ -298,7 +500,7 @@ MainComponent::MainComponent()
         false
     );
 
-    addAndMakeVisible(*deviceSelector);
+    contentComponent.addAndMakeVisible(*deviceSelector);
 
     // Register audio callback
    audioDeviceManager.addAudioCallback(this);
@@ -306,7 +508,7 @@ MainComponent::MainComponent()
     // Update interface periodically
     startTimerHz(30);
 
-    setSize(1000, 950);
+    setSize(1000, 700);
 }
 
 MainComponent::~MainComponent()
@@ -352,11 +554,40 @@ void MainComponent::paint(juce::Graphics& g)
         8.0f,
         1.0f
     );
+
+    // Output Gain panel
+    g.drawRoundedRectangle(
+        20.0f,
+        945.0f,
+        getWidth() - 40.0f,
+        60.0f,
+        8.0f,
+        1.0f
+    );
+
+    // Output Limiter panel
+    g.drawRoundedRectangle(
+        20.0f,
+        1020.0f,
+        getWidth() - 40.0f,
+        150.0f,
+        8.0f,
+        1.0f
+    );
 }
 
 void MainComponent::resized()
 {
-    const int width = getWidth();
+    // Main window: viewport fills the available area
+    viewport.setBounds(getLocalBounds());
+
+    // Content area
+    const int width = juce::jmax(
+        600,
+        viewport.getWidth() - 12
+    );
+
+    contentComponent.setSize(width, 1210);
 
     // Header
     titleLabel.setBounds(30, 20, width - 60, 45);
@@ -375,22 +606,38 @@ void MainComponent::resized()
 
     passThroughButton.setBounds(40, 680, 220, 35);
 
-    // Noise Gate panel
+    // Noise Gate
     noiseGateLabel.setBounds(40, 810, 200, 25);
-
-    noiseGateButton.setBounds(760, 808, 200, 30);
+    noiseGateButton.setBounds(width - 240, 808, 200, 30);
 
     thresholdLabel.setBounds(40, 845, 130, 25);
-    thresholdSlider.setBounds(170, 845, 790, 25);
+    thresholdSlider.setBounds(170, 845, width - 210, 25);
 
     attackLabel.setBounds(40, 875, 130, 25);
-    attackSlider.setBounds(170, 875, 790, 25);
+    attackSlider.setBounds(170, 875, width - 210, 25);
 
     releaseLabel.setBounds(40, 905, 130, 25);
-    releaseSlider.setBounds(170, 905, 790, 25);
+    releaseSlider.setBounds(170, 905, width - 210, 25);
+
+    // Output Gain
+    outputGainLabel.setBounds(40, 960, 130, 25);
+    outputGainSlider.setBounds(170, 960, width - 210, 25);
+
+    // Output Limiter
+    limiterLabel.setBounds(40, 1025, 200, 25);
+    limiterButton.setBounds(width - 240, 1023, 200, 30);
+
+    limiterThresholdLabel.setBounds(40, 1060, 130, 25);
+    limiterThresholdSlider.setBounds(170, 1060, width - 210, 25);
+
+    limiterAttackLabel.setBounds(40, 1090, 130, 25);
+    limiterAttackSlider.setBounds(170, 1090, width - 210, 25);
+
+    limiterReleaseLabel.setBounds(40, 1120, 130, 25);
+    limiterReleaseSlider.setBounds(170, 1120, width - 210, 25);
 
     // Status
-    statusLabel.setBounds(40, 930, width - 80, 20);
+    statusLabel.setBounds(40, 1180, width - 80, 20);
 }
 
 void MainComponent::audioDeviceIOCallbackWithContext(
@@ -521,4 +768,46 @@ void MainComponent::timerCallback()
             juce::dontSendNotification
         );
     }
+}
+
+void MainComponent::ContentComponent::paint(juce::Graphics& g)
+{
+    g.fillAll(juce::Colour(18, 20, 25));
+
+    // Title accent
+    g.setColour(juce::Colour(55, 130, 220));
+
+    g.fillRoundedRectangle(
+        30.0f, 95.0f, 65.0f, 4.0f, 2.0f
+    );
+
+    // Input configuration panel
+    g.setColour(juce::Colour(38, 42, 50));
+
+    g.drawRoundedRectangle(
+        20.0f, 530.0f,
+        getWidth() - 40.0f, 260.0f,
+        8.0f, 1.0f
+    );
+
+    // Noise Gate panel
+    g.drawRoundedRectangle(
+        20.0f, 805.0f,
+        getWidth() - 40.0f, 125.0f,
+        8.0f, 1.0f
+    );
+
+    // Output Gain panel
+    g.drawRoundedRectangle(
+        20.0f, 945.0f,
+        getWidth() - 40.0f, 60.0f,
+        8.0f, 1.0f
+    );
+
+    // Output Limiter panel
+    g.drawRoundedRectangle(
+        20.0f, 1020.0f,
+        getWidth() - 40.0f, 150.0f,
+        8.0f, 1.0f
+    );
 }

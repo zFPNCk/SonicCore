@@ -4,6 +4,7 @@
 void AudioEngine::prepare(double sampleRate, int numChannels)
 {
     noiseGate.prepare(sampleRate, numChannels);
+    limiter.prepare(sampleRate, numChannels);
 }
 
 void AudioEngine::setPassThroughEnabled(bool enabled)
@@ -49,6 +50,53 @@ void AudioEngine::setNoiseGateAttack(float attackMs)
 void AudioEngine::setNoiseGateRelease(float releaseMs)
 {
     noiseGate.setRelease(releaseMs);
+}
+
+// Output Gain
+void AudioEngine::setOutputGain(float gainDb)
+{
+    outputGainDb.store(
+        juce::jlimit(-60.0f, 12.0f, gainDb),
+        std::memory_order_relaxed
+    );
+}
+
+float AudioEngine::getOutputGain() const
+{
+    return outputGainDb.load(
+        std::memory_order_relaxed
+    );
+}
+
+// Output Limiter
+void AudioEngine::setLimiterEnabled(bool enabled)
+{
+    limiterEnabled.store(
+        enabled,
+        std::memory_order_relaxed
+    );
+}
+
+bool AudioEngine::isLimiterEnabled() const
+{
+    return limiterEnabled.load(
+        std::memory_order_relaxed
+    );
+}
+
+void AudioEngine::setLimiterThreshold(float thresholdDb)
+{
+    limiter.setThreshold(thresholdDb);
+}
+
+void AudioEngine::setLimiterAttack(float attackMs)
+{
+    limiter.setAttack(attackMs);
+}
+
+void AudioEngine::setLimiterRelease(float releaseMs)
+{
+    limiter.setRelease(releaseMs);
 }
 
 void AudioEngine::processBlock(
@@ -149,6 +197,39 @@ void AudioEngine::processBlock(
             if (outputChannelData[channel] != nullptr)
             {
                 noiseGate.processBlock(
+                    outputChannelData[channel],
+                    numSamples,
+                    channel
+                );
+            }
+        }
+    }
+
+    // Apply Output Gain after all previous processing.
+    const float gain = juce::Decibels::decibelsToGain(
+        outputGainDb.load(std::memory_order_relaxed)
+    );
+
+    for (int channel = 0; channel < numOutputChannels; ++channel)
+    {
+        if (outputChannelData[channel] != nullptr)
+        {
+            juce::FloatVectorOperations::multiply(
+                outputChannelData[channel],
+                gain,
+                numSamples
+            );
+        }
+    }
+
+    // Apply Output Limiter after Output Gain.
+    if (limiterEnabled.load(std::memory_order_relaxed))
+    {
+        for (int channel = 0; channel < numOutputChannels; ++channel)
+        {
+            if (outputChannelData[channel] != nullptr)
+            {
+                limiter.processBlock(
                     outputChannelData[channel],
                     numSamples,
                     channel

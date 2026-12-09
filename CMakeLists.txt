@@ -31,10 +31,18 @@ target_sources(SonicCore
         src/main.cpp
         src/MainComponent.h
         src/MainComponent.cpp
+
+        # Audio Engine
         src/AudioEngine/AudioEngine.h
         src/AudioEngine/AudioEngine.cpp
+
+        # Noise Gate
         src/Effects/NoiseGate/NoiseGate.h
         src/Effects/NoiseGate/NoiseGate.cpp
+
+        # Limiter
+        src/Effects/Limiter/Limiter.h
+        src/Effects/Limiter/Limiter.cpp
 )
 
 # JUCE configuration

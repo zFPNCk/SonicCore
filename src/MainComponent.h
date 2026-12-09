@@ -18,6 +18,16 @@ public:
     void resized() override;
 
 private:
+    // Scrollable interface content
+    class ContentComponent : public juce::Component
+    {
+    public:
+        void paint(juce::Graphics& g) override;
+    };
+
+    ContentComponent contentComponent;
+    juce::Viewport viewport;
+
     // Audio
     juce::AudioDeviceManager audioDeviceManager;
     AudioEngine audioEngine;
@@ -29,32 +39,49 @@ private:
 
     std::atomic<int> selectedInputMode { 2 };
 
-// Interface
-juce::Label titleLabel;
-juce::Label subtitleLabel;
-juce::Label deviceLabel;
-juce::Label inputLabel;
-juce::Label statusLabel;
+    // Interface
+    juce::Label titleLabel;
+    juce::Label subtitleLabel;
+    juce::Label deviceLabel;
+    juce::Label inputLabel;
+    juce::Label statusLabel;
 
-juce::ProgressBar inputLevelBar;
+    juce::ProgressBar inputLevelBar;
 
-juce::Label inputChannelLabel;
-juce::ComboBox inputChannelSelector;
+    juce::Label inputChannelLabel;
+    juce::ComboBox inputChannelSelector;
 
-juce::TextButton passThroughButton;
+    juce::TextButton passThroughButton;
 
-// Noise Gate controls
-juce::Label noiseGateLabel;
-juce::TextButton noiseGateButton;
+    // Noise Gate controls
+    juce::Label noiseGateLabel;
+    juce::TextButton noiseGateButton;
 
-juce::Label thresholdLabel;
-juce::Slider thresholdSlider;
+    juce::Label thresholdLabel;
+    juce::Slider thresholdSlider;
 
-juce::Label attackLabel;
-juce::Slider attackSlider;
+    juce::Label attackLabel;
+    juce::Slider attackSlider;
 
-juce::Label releaseLabel;
-juce::Slider releaseSlider;
+    juce::Label releaseLabel;
+    juce::Slider releaseSlider;
+
+    // Output Gain controls
+    juce::Label outputGainLabel;
+    juce::Slider outputGainSlider;
+
+    // Output Limiter controls
+    juce::Label limiterLabel;
+    juce::TextButton limiterButton;
+
+    juce::Label limiterThresholdLabel;
+    juce::Slider limiterThresholdSlider;
+
+    juce::Label limiterAttackLabel;
+    juce::Slider limiterAttackSlider;
+
+    juce::Label limiterReleaseLabel;
+    juce::Slider limiterReleaseSlider;
 
     // AudioIODeviceCallback
     void audioDeviceIOCallbackWithContext(
@@ -77,3 +104,4 @@ juce::Slider releaseSlider;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MainComponent)
 };
+
