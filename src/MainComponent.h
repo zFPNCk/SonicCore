@@ -3,6 +3,8 @@
 
 #include <JuceHeader.h>
 #include "AudioEngine/AudioEngine.h"
+#include "UI/Theme/SonicCoreTheme.h"
+#include "UI/EffectBrowser/EffectBrowser.h"
 #include <atomic>
 #include <memory>
 
@@ -18,6 +20,8 @@ public:
     void resized() override;
 
 private:
+    juce::LookAndFeel_V4 sonicCoreLookAndFeel;
+
     // Scrollable interface content
     class ContentComponent : public juce::Component
     {
@@ -32,17 +36,19 @@ private:
     juce::AudioDeviceManager audioDeviceManager;
     AudioEngine audioEngine;
 
-    std::unique_ptr<juce::AudioDeviceSelectorComponent> deviceSelector;
-
     std::atomic<float> peakLevel { 0.0f };
     double inputLevel = 0.0;
 
     std::atomic<int> selectedInputMode { 2 };
 
     // Interface
+
+    // UI Components
+    EffectBrowser effectBrowser;
+
     juce::Label titleLabel;
     juce::Label subtitleLabel;
-    juce::Label deviceLabel;
+    juce::TextButton audioSettingsButton;
     juce::Label inputLabel;
     juce::Label statusLabel;
 
@@ -52,6 +58,8 @@ private:
     juce::ComboBox inputChannelSelector;
 
     juce::TextButton passThroughButton;
+
+    
 
     // Noise Gate controls
     juce::Label noiseGateLabel;
@@ -82,6 +90,11 @@ private:
 
     juce::Label limiterReleaseLabel;
     juce::Slider limiterReleaseSlider;
+
+    // Audio settings window
+    void showAudioSettings();
+
+    std::unique_ptr<juce::DialogWindow> audioSettingsWindow;
 
     // AudioIODeviceCallback
     void audioDeviceIOCallbackWithContext(

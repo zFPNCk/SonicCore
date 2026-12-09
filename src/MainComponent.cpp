@@ -4,6 +4,10 @@
 MainComponent::MainComponent()
     : inputLevelBar(inputLevel)
 {
+    // Apply SonicCore visual theme
+    SonicCoreTheme::apply(sonicCoreLookAndFeel);
+    setLookAndFeel(&sonicCoreLookAndFeel);
+
     // Main title
     titleLabel.setText("SONICCORE", juce::dontSendNotification);
     titleLabel.setFont(juce::Font(32.0f, juce::Font::bold));
@@ -21,13 +25,13 @@ MainComponent::MainComponent()
         juce::Colour(170, 175, 185)
     );
 
-    // Device section
-    deviceLabel.setText(
-        "AUDIO DEVICE CONFIGURATION",
-        juce::dontSendNotification
-    );
+    // Audio settings button
+    audioSettingsButton.setButtonText("AUDIO SETTINGS");
 
-    deviceLabel.setFont(juce::Font(16.0f, juce::Font::bold));
+    audioSettingsButton.onClick = [this]()
+    {
+        showAudioSettings();
+    };
 
     // Input meter
     inputLabel.setText(
@@ -432,10 +436,14 @@ MainComponent::MainComponent()
 
     addAndMakeVisible(viewport);    
 
+    // Register UI components
+    contentComponent.addAndMakeVisible(effectBrowser);
+
     // Register interface components
     contentComponent.addAndMakeVisible(titleLabel);
     contentComponent.addAndMakeVisible(subtitleLabel);
-    contentComponent.addAndMakeVisible(deviceLabel);
+    contentComponent.addAndMakeVisible(audioSettingsButton);
+
     contentComponent.addAndMakeVisible(inputLabel);
     contentComponent.addAndMakeVisible(statusLabel);
     contentComponent.addAndMakeVisible(inputLevelBar);
@@ -485,23 +493,6 @@ MainComponent::MainComponent()
         );
     }
 
-    // Device configuration panel
-    deviceSelector = std::make_unique<
-        juce::AudioDeviceSelectorComponent
-    >(
-        audioDeviceManager,
-        1,
-        2,
-        1,
-        2,
-        false,
-        false,
-        true,
-        false
-    );
-
-    contentComponent.addAndMakeVisible(*deviceSelector);
-
     // Register audio callback
    audioDeviceManager.addAudioCallback(this);
 
@@ -515,7 +506,12 @@ MainComponent::~MainComponent()
 {
     stopTimer();
 
+    // Destroy audio settings window before the AudioDeviceManager
+    audioSettingsWindow.reset();
+
     audioDeviceManager.removeAudioCallback(this);
+
+    setLookAndFeel(nullptr);
 }
 
 void MainComponent::paint(juce::Graphics& g)
@@ -576,68 +572,199 @@ void MainComponent::paint(juce::Graphics& g)
     );
 }
 
+void MainComponent::showAudioSettings()
+{
+    // If the window already exists, show it and bring it to front
+    if (audioSettingsWindow != nullptr)
+    {
+        audioSettingsWindow->setVisible(true);
+        audioSettingsWindow->toFront(true);
+        return;
+    }
+
+    juce::DialogWindow::LaunchOptions options;
+    options.dialogBackgroundColour = SonicCoreTheme::background;
+
+    // Create audio device selector using the existing AudioDeviceManager
+    auto* selector = new juce::AudioDeviceSelectorComponent(
+        audioDeviceManager,
+        1,
+        2,
+        1,
+        2,
+        false,
+        false,
+        true,
+        false
+    );
+
+    selector->setSize(560, 460);
+
+    selector->setLookAndFeel(&sonicCoreLookAndFeel);
+
+    selector->setColour(
+        juce::ResizableWindow::backgroundColourId,
+        SonicCoreTheme::background
+    );
+
+    options.content.setOwned(selector);
+
+    options.dialogTitle = "SonicCore - Audio Settings";
+    options.componentToCentreAround = this;
+    options.useNativeTitleBar = true;
+    options.resizable = false;
+    options.escapeKeyTriggersCloseButton = true;
+
+    audioSettingsWindow.reset(options.create());
+
+    if (audioSettingsWindow != nullptr)
+    {
+        audioSettingsWindow->setLookAndFeel(&sonicCoreLookAndFeel);
+        audioSettingsWindow->setVisible(true);
+    }
+}
+
 void MainComponent::resized()
 {
-    // Main window: viewport fills the available area
+    // Main viewport
     viewport.setBounds(getLocalBounds());
 
-    // Content area
     const int width = juce::jmax(
-        600,
+        1000,
         viewport.getWidth() - 12
     );
 
-    contentComponent.setSize(width, 1210);
+    const int height = 850;
+
+    contentComponent.setSize(width, height);
 
     // Header
-    titleLabel.setBounds(30, 20, width - 60, 45);
-    subtitleLabel.setBounds(30, 65, width - 60, 25);
+    titleLabel.setBounds(25, 15, width - 270, 40);
+    subtitleLabel.setBounds(25, 55, width - 270, 25);
 
-    // Audio device configuration
-    deviceLabel.setBounds(40, 140, width - 80, 30);
-    deviceSelector->setBounds(40, 175, width - 80, 325);
+    audioSettingsButton.setBounds(
+        width - 225,
+        20,
+        200,
+        36
+    );
+
+    // Main interface layout
+    const int browserWidth = 190;
+    const int margin = 20;
+    const int headerHeight = 100;
+
+    // Effect Browser - left sidebar
+    effectBrowser.setBounds(
+        margin,
+        headerHeight,
+        browserWidth,
+        650
+    );
 
     // Input configuration
-    inputChannelLabel.setBounds(40, 535, width - 80, 25);
-    inputChannelSelector.setBounds(40, 565, width - 80, 30);
+    const int mainX = margin + browserWidth + 20;
+    const int mainWidth = width - mainX - margin;
 
-    inputLabel.setBounds(40, 610, width - 80, 25);
-    inputLevelBar.setBounds(40, 640, width - 80, 25);
+    inputChannelLabel.setBounds(
+        mainX, 325, mainWidth, 25
+    );
 
-    passThroughButton.setBounds(40, 680, 220, 35);
+    inputChannelSelector.setBounds(
+        mainX, 350, mainWidth, 30
+    );
+
+    inputLabel.setBounds(
+        mainX, 390, mainWidth, 25
+    );
+
+    inputLevelBar.setBounds(
+        mainX, 415, mainWidth, 25
+    );
+
+    passThroughButton.setBounds(
+        mainX, 455, 220, 35
+    );
 
     // Noise Gate
-    noiseGateLabel.setBounds(40, 810, 200, 25);
-    noiseGateButton.setBounds(width - 240, 808, 200, 30);
+    noiseGateLabel.setBounds(
+        mainX, 515, 200, 25
+    );
 
-    thresholdLabel.setBounds(40, 845, 130, 25);
-    thresholdSlider.setBounds(170, 845, width - 210, 25);
+    noiseGateButton.setBounds(
+        width - margin - 200, 512, 200, 30
+    );
 
-    attackLabel.setBounds(40, 875, 130, 25);
-    attackSlider.setBounds(170, 875, width - 210, 25);
+    thresholdLabel.setBounds(
+        mainX, 550, 130, 25
+    );
 
-    releaseLabel.setBounds(40, 905, 130, 25);
-    releaseSlider.setBounds(170, 905, width - 210, 25);
+    thresholdSlider.setBounds(
+        mainX + 130, 550, mainWidth - 130, 25
+    );
+
+    attackLabel.setBounds(
+        mainX, 580, 130, 25
+    );
+
+    attackSlider.setBounds(
+        mainX + 130, 580, mainWidth - 130, 25
+    );
+
+    releaseLabel.setBounds(
+        mainX, 610, 130, 25
+    );
+
+    releaseSlider.setBounds(
+        mainX + 130, 610, mainWidth - 130, 25
+    );
 
     // Output Gain
-    outputGainLabel.setBounds(40, 960, 130, 25);
-    outputGainSlider.setBounds(170, 960, width - 210, 25);
+    outputGainLabel.setBounds(
+        mainX, 660, 130, 25
+    );
+
+    outputGainSlider.setBounds(
+        mainX + 130, 660, mainWidth - 130, 25
+    );
 
     // Output Limiter
-    limiterLabel.setBounds(40, 1025, 200, 25);
-    limiterButton.setBounds(width - 240, 1023, 200, 30);
+    limiterLabel.setBounds(
+        mainX, 700, 200, 25
+    );
 
-    limiterThresholdLabel.setBounds(40, 1060, 130, 25);
-    limiterThresholdSlider.setBounds(170, 1060, width - 210, 25);
+    limiterButton.setBounds(
+        width - margin - 200, 697, 200, 30
+    );
 
-    limiterAttackLabel.setBounds(40, 1090, 130, 25);
-    limiterAttackSlider.setBounds(170, 1090, width - 210, 25);
+    limiterThresholdLabel.setBounds(
+        mainX, 735, 130, 25
+    );
 
-    limiterReleaseLabel.setBounds(40, 1120, 130, 25);
-    limiterReleaseSlider.setBounds(170, 1120, width - 210, 25);
+    limiterThresholdSlider.setBounds(
+        mainX + 130, 735, mainWidth - 130, 25
+    );
+
+    limiterAttackLabel.setBounds(
+        mainX, 765, 130, 25
+    );
+
+    limiterAttackSlider.setBounds(
+        mainX + 130, 765, mainWidth - 130, 25
+    );
+
+    limiterReleaseLabel.setBounds(
+        mainX, 795, 130, 25
+    );
+
+    limiterReleaseSlider.setBounds(
+        mainX + 130, 795, mainWidth - 130, 25
+    );
 
     // Status
-    statusLabel.setBounds(40, 1180, width - 80, 20);
+    statusLabel.setBounds(
+        mainX, 825, mainWidth, 20
+    );
 }
 
 void MainComponent::audioDeviceIOCallbackWithContext(
