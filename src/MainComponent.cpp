@@ -4,6 +4,36 @@
 MainComponent::MainComponent()
     : inputLevelBar(inputLevel)
 {
+
+    // Add Effect button
+    addEffectButton.setButtonText("+ ADD EFFECT");
+
+    addEffectButton.setColour(
+        juce::TextButton::buttonColourId,
+        SonicCoreTheme::accent
+    );
+
+    addEffectButton.setColour(
+        juce::TextButton::textColourOffId,
+        SonicCoreTheme::background
+    );
+
+    addEffectButton.onClick = [this]()
+    {
+        const bool shouldShow = !effectBrowser.isVisible();
+
+        effectBrowser.setVisible(shouldShow);
+
+        addEffectButton.setButtonText(
+            shouldShow ? "CLOSE EFFECTS" : "+ ADD EFFECT"
+        );
+
+        if (shouldShow)
+            effectBrowser.toFront(false);
+
+        resized();
+    };
+
     // Apply SonicCore visual theme
     SonicCoreTheme::apply(sonicCoreLookAndFeel);
     setLookAndFeel(&sonicCoreLookAndFeel);
@@ -437,7 +467,11 @@ MainComponent::MainComponent()
     addAndMakeVisible(viewport);    
 
     // Register UI components
+    contentComponent.addAndMakeVisible(addEffectButton);
     contentComponent.addAndMakeVisible(effectBrowser);
+
+    // Browser starts hidden
+    effectBrowser.setVisible(false);
 
     // Register interface components
     contentComponent.addAndMakeVisible(titleLabel);
@@ -499,7 +533,7 @@ MainComponent::MainComponent()
     // Update interface periodically
     startTimerHz(30);
 
-    setSize(1000, 700);
+    setSize(1250, 700);
 }
 
 MainComponent::~MainComponent()
@@ -650,20 +684,27 @@ void MainComponent::resized()
     );
 
     // Main interface layout
-    const int browserWidth = 190;
     const int margin = 20;
     const int headerHeight = 100;
 
-    // Effect Browser - left sidebar
-    effectBrowser.setBounds(
+    // Add Effect button
+    addEffectButton.setBounds(
         margin,
         headerHeight,
-        browserWidth,
+        180,
+        40
+    );
+
+    // Effect Browser popup
+    effectBrowser.setBounds(
+        margin,
+        headerHeight + 48,
+        440,
         650
     );
 
     // Input configuration
-    const int mainX = margin + browserWidth + 20;
+    const int mainX = margin;
     const int mainWidth = width - mainX - margin;
 
     inputChannelLabel.setBounds(

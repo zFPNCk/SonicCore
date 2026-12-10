@@ -44,6 +44,7 @@ private:
     // Interface
 
     // UI Components
+    juce::TextButton addEffectButton;
     EffectBrowser effectBrowser;
 
     juce::Label titleLabel;
