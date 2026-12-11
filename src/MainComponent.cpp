@@ -34,6 +34,15 @@ MainComponent::MainComponent()
         resized();
     };
 
+    // Connect Effect Browser to Pedalboard
+    effectBrowser.onEffectSelected = [this](const juce::String& effectName)
+    {
+        contentComponent.addEffect(effectName);
+
+        addEffectButton.setButtonText("+ ADD EFFECT");
+        resized();
+    };
+
     // Apply SonicCore visual theme
     SonicCoreTheme::apply(sonicCoreLookAndFeel);
     setLookAndFeel(&sonicCoreLookAndFeel);
@@ -668,7 +677,7 @@ void MainComponent::resized()
         viewport.getWidth() - 12
     );
 
-    const int height = 850;
+    const int height = 1200;
 
     contentComponent.setSize(width, height);
 
@@ -687,18 +696,18 @@ void MainComponent::resized()
     const int margin = 20;
     const int headerHeight = 100;
 
-    // Add Effect button
+    // Pedalboard - Add Effect button
     addEffectButton.setBounds(
         margin,
-        headerHeight,
-        180,
-        40
+        headerHeight + 45,
+        160,
+        36
     );
 
     // Effect Browser popup
     effectBrowser.setBounds(
         margin,
-        headerHeight + 48,
+        headerHeight + 88,
         440,
         650
     );
@@ -938,6 +947,13 @@ void MainComponent::timerCallback()
     }
 }
 
+void MainComponent::ContentComponent::addEffect(
+    const juce::String& effectName)
+{
+    pedalboardEffects.push_back(effectName);
+    repaint();
+}
+
 void MainComponent::ContentComponent::paint(juce::Graphics& g)
 {
     g.fillAll(juce::Colour(18, 20, 25));
@@ -948,6 +964,89 @@ void MainComponent::ContentComponent::paint(juce::Graphics& g)
     g.fillRoundedRectangle(
         30.0f, 95.0f, 65.0f, 4.0f, 2.0f
     );
+
+    // Pedalboard panel
+    g.setColour(juce::Colour(32, 43, 54));
+
+    g.fillRoundedRectangle(
+        20.0f, 140.0f,
+        getWidth() - 40.0f, 180.0f,
+        8.0f
+    );
+
+    g.setColour(juce::Colour(55, 75, 88));
+
+    g.drawRoundedRectangle(
+        20.0f, 140.0f,
+        getWidth() - 40.0f, 180.0f,
+        8.0f, 1.0f
+    );
+
+    // Pedalboard title
+    g.setColour(juce::Colour(235, 242, 247));
+    g.setFont(juce::Font(17.0f, juce::Font::bold));
+
+    g.drawText(
+        "PEDALBOARD",
+        38, 153, 220, 25,
+        juce::Justification::centredLeft
+    );
+
+
+    // Pedalboard effects
+    if (pedalboardEffects.empty())
+    {
+        g.setColour(juce::Colour(155, 174, 187));
+        g.setFont(juce::Font(13.0f));
+
+        g.drawText(
+            "Add effects to build your signal chain",
+            38, 205, getWidth() - 76, 30,
+            juce::Justification::centred
+        );
+    }
+    else
+    {
+        const int pedalWidth = 130;
+        const int pedalHeight = 90;
+        const int pedalGap = 15;
+
+        int x = 38;
+        const int y = 190;
+
+        for (const auto& effectName : pedalboardEffects)
+        {
+            g.setColour(juce::Colour(38, 61, 73));
+
+            g.fillRoundedRectangle(
+                (float)x, (float)y,
+                (float)pedalWidth, (float)pedalHeight,
+                8.0f
+            );
+
+            g.setColour(juce::Colour(57, 198, 216));
+
+            g.drawRoundedRectangle(
+                (float)x, (float)y,
+                (float)pedalWidth, (float)pedalHeight,
+                8.0f, 1.5f
+            );
+
+            g.setColour(juce::Colour(235, 242, 247));
+            g.setFont(juce::Font(13.0f, juce::Font::bold));
+
+            g.drawFittedText(
+                effectName,
+                x + 6, y + 20,
+                pedalWidth - 12, 45,
+                juce::Justification::centred,
+                2
+            );
+
+            x += pedalWidth + pedalGap;
+        }
+    }
+
 
     // Input configuration panel
     g.setColour(juce::Colour(38, 42, 50));

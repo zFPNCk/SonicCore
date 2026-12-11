@@ -5,8 +5,10 @@
 #include "AudioEngine/AudioEngine.h"
 #include "UI/Theme/SonicCoreTheme.h"
 #include "UI/EffectBrowser/EffectBrowser.h"
+
 #include <atomic>
 #include <memory>
+#include <vector>
 
 class MainComponent : public juce::Component,
                       private juce::AudioIODeviceCallback,
@@ -27,6 +29,12 @@ private:
     {
     public:
         void paint(juce::Graphics& g) override;
+
+        // Pedalboard
+        void addEffect(const juce::String& effectName);
+
+    private:
+        std::vector<juce::String> pedalboardEffects;
     };
 
     ContentComponent contentComponent;
@@ -59,8 +67,6 @@ private:
     juce::ComboBox inputChannelSelector;
 
     juce::TextButton passThroughButton;
-
-    
 
     // Noise Gate controls
     juce::Label noiseGateLabel;
@@ -118,4 +124,3 @@ private:
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MainComponent)
 };
-

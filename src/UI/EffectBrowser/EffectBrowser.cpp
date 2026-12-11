@@ -25,17 +25,23 @@ EffectBrowser::EffectBrowser()
     {
         "Dynamics",
         "Drive",
-        "Distortion",
+        "Distortion / Fuzz",
         "Amp",
         "Cab / IR",
         "EQ",
         "Modulation",
+        "Pitch",
         "Delay",
-        "Reverb"
+        "Reverb",
+        "Wah / Filter",
+        "Acoustic / Utility"
     };
 
-    effectsPanel.setVisible(false);
-    addAndMakeVisible(effectsPanel);
+    effectsViewport.setViewedComponent(&effectsPanel, false);
+    effectsViewport.setScrollBarsShown(true, false);
+    effectsViewport.setVisible(false);
+
+    addAndMakeVisible(effectsViewport);
 
     for (int i = 0; i < categoryCount; ++i)
     {
@@ -65,7 +71,13 @@ EffectBrowser::EffectBrowser()
             SonicCoreTheme::background
         );
 
-        button.onHover = [this, i]()
+        button.onHover = [this]()
+        {
+            effectsViewport.setVisible(true);
+            effectsViewport.toFront(false);
+        };
+
+        button.onClick = [this, i]()
         {
             selectedCategory = i;
             updateEffectList();
@@ -106,11 +118,12 @@ void EffectBrowser::updateEffectList()
             SonicCoreTheme::text
         );
 
-        button->onClick = [effectName]()
+        button->onClick = [this, effectName]()
         {
-            juce::Logger::writeToLog(
-                "Selected effect: " + effectName
-            );
+            if (onEffectSelected)
+                onEffectSelected(effectName);
+
+            setVisible(false);
         };
 
         effectsPanel.addAndMakeVisible(button);
@@ -141,7 +154,6 @@ void EffectBrowser::paint(juce::Graphics& g)
     );
 
     // Category panel
-    g.setColour(SonicCoreTheme::background);
     g.fillRoundedRectangle(
         8.0f, 58.0f, 204.0f,
         static_cast<float>(getHeight() - 70),
@@ -153,10 +165,10 @@ void EffectBrowser::paint(juce::Graphics& g)
 void EffectBrowser::resized()
 {
     const int margin = 12;
-    const int buttonHeight = 36;
-    const int spacing = 7;
+    const int buttonHeight = 34;
+    const int spacing = 5;
 
-    int y = 90;
+    int y = 78;
 
     for (auto& button : categoryButtons)
     {
@@ -174,12 +186,23 @@ void EffectBrowser::resized()
     const int effectsY = 72;
     const int effectsWidth = getWidth() - effectsX - margin;
 
-    effectsPanel.setBounds(
+
+    effectsViewport.setBounds(
         effectsX,
         effectsY,
         effectsWidth,
         getHeight() - effectsY - margin
     );
+
+    const int contentWidth = effectsViewport.getMaximumVisibleWidth();
+    const int visibleHeight = effectsViewport.getMaximumVisibleHeight();
+
+    const int contentHeight = juce::jmax(
+        visibleHeight,
+        40 + effectButtons.size() * 46 + 12
+    );
+
+    effectsPanel.setSize(contentWidth, contentHeight);
 
     y = 40;
 
@@ -188,7 +211,7 @@ void EffectBrowser::resized()
         button->setBounds(
             12,
             y,
-            effectsWidth - 24,
+            contentWidth - 24,
             38
         );
 
@@ -202,6 +225,6 @@ void EffectBrowser::mouseExit(const juce::MouseEvent& event)
 
     if (!isMouseOver(true))
     {
-        effectsPanel.setVisible(false);
+        effectsViewport.setVisible(false);
     }
 }
